@@ -1,0 +1,11 @@
+/vm/emulator/*
+  Cache-Control: public, max-age=86400
+/vm/bios/*
+  Cache-Control: public, max-age=86400
+/vm/images/*
+  Cache-Control: public, max-age=86400
+/vm/manifest.json
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

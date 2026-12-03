@@ -1,0 +1,15 @@
+node_modules/
+dist/
+public/vm/*/
+public/vm/manifest.json
+test-results/
+playwright-report/
+.DS_Store
+
+*.tsbuildinfo
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.log

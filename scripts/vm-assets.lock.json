@@ -1,0 +1,27 @@
+{
+  "emulator/libv86.js": {
+    "source": "node_modules/v86/build/libv86.js",
+    "sha256": "512855811e6888bc85dbd3d7a3b0b54f28232d9eb0ec7252bd9f01cc60691d04",
+    "bytes": 360207
+  },
+  "emulator/v86.wasm": {
+    "source": "node_modules/v86/build/v86.wasm",
+    "sha256": "89743e8a7cceb91f8a702b0bd84b975711e7feacff7803f577cde3cb4087502a",
+    "bytes": 1994187
+  },
+  "bios/seabios.bin": {
+    "source": "https://raw.githubusercontent.com/copy/v86/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios/seabios.bin",
+    "sha256": "73e3f359102e3a9982c35fce98eb7cd08f18303ac7f1ba6ebfbe6cdc1c244d98",
+    "bytes": 131072
+  },
+  "bios/vgabios.bin": {
+    "source": "https://raw.githubusercontent.com/copy/v86/3d290f2fcdde31e41a70374fc87fc6ba19bc6849/bios/vgabios.bin",
+    "sha256": "a4bc0d80cc3ca028c73dafa8fee396b8d054ce87ebd8abfbd31b06b437607880",
+    "bytes": 36352
+  },
+  "images/dsl-4.11.rc2.iso": {
+    "source": "https://i.copy.sh/dsl-4.11.rc2.iso",
+    "sha256": "e60d8205c2af82987eea1032dfbf36e511239c28a53278d83459146fae947306",
+    "bytes": 52824064
+  }
+}
