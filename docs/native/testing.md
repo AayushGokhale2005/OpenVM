@@ -29,6 +29,8 @@ Verified during development:
 
 The packaged release was also exercised through its native interface: **Show desktop** opened a separate Ubuntu window, and text/Enter controls executed a command whose output appeared in the real guest terminal. Do not treat a successful input response as proof of a visible GUI outcome; inspect the next frame or verify a guest-side effect.
 
+The subsequent appearance update was reviewed in both light and dark modes. Theme changes save to the local appearance file, dark remains the first-launch default, and the sidebar has been replaced by a top computer selector. The macOS bundle includes the matching cube icon, and its ad-hoc signature was verified.
+
 ## Current limits
 
 Linux runtime behavior and packaging still need independent testing. Windows is not supported. This app uses on-demand frames, so it does not offer continuous high-frame-rate desktop playback. Package repository availability affects first-use desktop setup. Memory measurements are workload- and host-dependent; there is no validated universal RAM-saving percentage.

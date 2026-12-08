@@ -12,6 +12,97 @@ const BORDER: Color32 = Color32::from_rgb(48, 53, 62);
 const TEXT: Color32 = Color32::from_rgb(235, 239, 244);
 const MUTED: Color32 = Color32::from_rgb(153, 164, 181);
 const ACCENT: Color32 = Color32::from_rgb(153, 192, 255);
+#[derive(Clone, Copy)]
+struct Palette {
+    bg: Color32,
+    panel: Color32,
+    muted: Color32,
+    accent: Color32,
+}
+fn theme_palette(theme: egui::Theme) -> Palette {
+    match theme {
+        egui::Theme::Dark => Palette {
+            bg: BG,
+            panel: PANEL,
+            muted: MUTED,
+            accent: ACCENT,
+        },
+        egui::Theme::Light => Palette {
+            bg: Color32::from_rgb(238, 241, 246),
+            panel: Color32::WHITE,
+            muted: Color32::from_rgb(79, 92, 111),
+            accent: Color32::from_rgb(34, 84, 160),
+        },
+    }
+}
+fn palette(ui: &egui::Ui) -> Palette {
+    theme_palette(if ui.visuals().dark_mode {
+        egui::Theme::Dark
+    } else {
+        egui::Theme::Light
+    })
+}
+fn configure_themes(ctx: &egui::Context) {
+    for theme in [egui::Theme::Dark, egui::Theme::Light] {
+        let colors = theme_palette(theme);
+        let mut style = (*ctx.style_of(theme)).clone();
+        style.visuals = if theme == egui::Theme::Dark {
+            egui::Visuals::dark()
+        } else {
+            egui::Visuals::light()
+        };
+        style.visuals.panel_fill = colors.bg;
+        style.visuals.window_fill = colors.panel;
+        style.visuals.override_text_color = Some(if theme == egui::Theme::Dark {
+            TEXT
+        } else {
+            Color32::from_rgb(26, 34, 46)
+        });
+        style.visuals.weak_text_color = Some(colors.muted);
+        style.visuals.hyperlink_color = colors.accent;
+        style.visuals.widgets.noninteractive.bg_stroke = Stroke::new(
+            1.0,
+            if theme == egui::Theme::Dark {
+                BORDER
+            } else {
+                Color32::from_rgb(211, 218, 228)
+            },
+        );
+        style.visuals.selection.bg_fill = if theme == egui::Theme::Dark {
+            Color32::from_rgb(48, 70, 103)
+        } else {
+            Color32::from_rgb(217, 231, 251)
+        };
+        style.visuals.selection.stroke = Stroke::new(
+            1.0,
+            if theme == egui::Theme::Dark {
+                TEXT
+            } else {
+                Color32::from_rgb(26, 34, 46)
+            },
+        );
+        style.visuals.window_corner_radius = egui::CornerRadius::same(16);
+        style.visuals.menu_corner_radius = egui::CornerRadius::same(12);
+        for widget in [
+            &mut style.visuals.widgets.noninteractive,
+            &mut style.visuals.widgets.inactive,
+            &mut style.visuals.widgets.hovered,
+            &mut style.visuals.widgets.active,
+            &mut style.visuals.widgets.open,
+        ] {
+            widget.corner_radius = egui::CornerRadius::same(10);
+        }
+        style.spacing.item_spacing = Vec2::new(12.0, 12.0);
+        style.spacing.button_padding = Vec2::new(16.0, 10.0);
+        style
+            .text_styles
+            .insert(egui::TextStyle::Body, egui::FontId::proportional(15.0));
+        style
+            .text_styles
+            .insert(egui::TextStyle::Button, egui::FontId::proportional(14.0));
+        ctx.set_style_of(theme, style);
+    }
+}
 struct Action {
     method: reqwest::Method,
     path: String,
@@ -42,13 +133,22 @@ struct Desktop {
     drag_start: Option<(u64, u64)>,
     tab: usize,
     new_computer: bool,
-    filter: String,
+    theme: egui::Theme,
     frame_at: Option<u64>,
 }
 fn main() -> eframe::Result<()> {
+    let icon = image::load_from_memory(include_bytes!("../../../assets/openvm-icon.png"))
+        .expect("bundled OpenVM icon")
+        .into_rgba8();
+    let icon = egui::IconData {
+        width: icon.width(),
+        height: icon.height(),
+        rgba: icon.into_raw(),
+    };
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_title("OpenVM")
+            .with_icon(icon)
             .with_inner_size([1120.0, 780.0])
             .with_min_inner_size([850.0, 620.0]),
 
@@ -63,23 +163,13 @@ fn main() -> eframe::Result<()> {
 }
 impl Desktop {
     fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        let mut style = (*cc.egui_ctx.style_of(egui::Theme::Dark)).clone();
-        style.visuals = egui::Visuals::dark();
-        style.visuals.panel_fill = BG;
-        style.visuals.window_fill = PANEL;
-        style.visuals.override_text_color = Some(TEXT);
-        style.visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0, BORDER);
-        style.visuals.selection.bg_fill = Color32::from_rgb(48, 70, 103);
-        style.spacing.item_spacing = Vec2::new(12.0, 12.0);
-        style.spacing.button_padding = Vec2::new(16.0, 10.0);
-        style
-            .text_styles
-            .insert(egui::TextStyle::Body, egui::FontId::proportional(15.0));
-        style
-            .text_styles
-            .insert(egui::TextStyle::Button, egui::FontId::proportional(14.0));
-        cc.egui_ctx.set_theme(egui::Theme::Dark);
-        cc.egui_ctx.set_style_of(egui::Theme::Dark, style);
+        configure_themes(&cc.egui_ctx);
+        let theme = std::fs::read(openvm_core::data_dir().join("appearance.json"))
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+            .filter(|v| v["theme"] == "light")
+            .map_or(egui::Theme::Dark, |_| egui::Theme::Light);
+        cc.egui_ctx.set_theme(theme);
         let (tx, commands) = mpsc::channel::<Action>();
         let (events, rx) = mpsc::channel();
         let mut message = String::new();
@@ -170,7 +260,7 @@ impl Desktop {
             drag_start: None,
             tab: 0,
             new_computer: false,
-            filter: String::new(),
+            theme,
             frame_at: None,
         }
     }
@@ -334,7 +424,7 @@ impl Desktop {
         };
         ui.horizontal(|ui|{
       if ui.add_enabled(!self.busy,egui::Button::new("Refresh frame")).clicked(){self.action(reqwest::Method::POST,format!("/v1/sessions/{}/screenshot",session.id),None,"frame");}
-      ui.label(RichText::new("Click, right-click or drag the actual Ubuntu desktop. Frames update after input.").size(12.0).color(MUTED));
+      ui.label(RichText::new("Click, right-click or drag the actual Ubuntu desktop. Frames update after input.").size(12.0).color(palette(ui).muted));
     });
         if let Some(texture) = &self.texture {
             let size = texture.resolution_vec2();
@@ -487,7 +577,7 @@ impl Desktop {
                 ui.add_space(10.0);
                 egui::Frame::new()
                     .fill(Color32::BLACK)
-                    .corner_radius(8)
+                    .corner_radius(14)
                     .inner_margin(6)
                     .show(ui, |ui| {
                         if let Some(texture) = &self.texture {
@@ -520,7 +610,7 @@ impl Desktop {
                             .unwrap_or_else(|| "Captured only on request".into()),
                     )
                     .size(12.0)
-                    .color(MUTED),
+                    .color(palette(ui).muted),
                 );
                 if ui
                     .add_enabled(
@@ -575,9 +665,9 @@ impl Desktop {
         ui.add_space(8.0);
         ui.label(RichText::new("On-demand residency").size(17.0).strong());
         ui.add_space(8.0);
-        ui.label(RichText::new("RAM is file-backed and non-preallocated. The host manages page residency; the guest balloon requests safe idle reclamation. Configured capacity is not the same as resident RAM or disk allocation.").color(MUTED));
+        ui.label(RichText::new("RAM is file-backed and non-preallocated. The host manages page residency; the guest balloon requests safe idle reclamation. Configured capacity is not the same as resident RAM or disk allocation.").color(palette(ui).muted));
         ui.add_space(16.0);
-        ui.label(RichText::new("Active workloads still need physical RAM. Paging can reduce host residency at the cost of storage I/O and latency.").size(13.0).color(MUTED));
+        ui.label(RichText::new("Active workloads still need physical RAM. Paging can reduce host residency at the cost of storage I/O and latency.").size(13.0).color(palette(ui).muted));
     }
     fn shell_view(&mut self, ui: &mut egui::Ui, s: &SessionInfo) {
         ui.horizontal(|ui| {
@@ -586,7 +676,8 @@ impl Desktop {
                 if ui
                     .add_enabled(
                         !self.busy && s.status == "ready",
-                        egui::Button::new(RichText::new("Run command").color(BG)).fill(ACCENT),
+                        egui::Button::new(RichText::new("Run command").color(palette(ui).bg))
+                            .fill(palette(ui).accent),
                     )
                     .clicked()
                 {
@@ -605,7 +696,7 @@ impl Desktop {
                 "Runs inside the selected Ubuntu VM. Shares its filesystem with the desktop.",
             )
             .size(13.0)
-            .color(MUTED),
+            .color(palette(ui).muted),
         );
         ui.add_space(14.0);
         ui.add(
@@ -616,8 +707,8 @@ impl Desktop {
         );
         ui.add_space(14.0);
         egui::Frame::new()
-            .fill(Color32::from_rgb(10, 12, 16))
-            .corner_radius(8)
+            .fill(palette(ui).bg)
+            .corner_radius(14)
             .inner_margin(16)
             .show(ui, |ui| {
                 ui.set_min_width(ui.available_width());
@@ -625,7 +716,7 @@ impl Desktop {
                     ui.label(
                         RichText::new("Command output appears here.")
                             .monospace()
-                            .color(MUTED),
+                            .color(palette(ui).muted),
                     );
                 } else {
                     egui::ScrollArea::vertical()
@@ -647,16 +738,19 @@ impl Desktop {
         }
         let mut open = true;
         egui::Window::new("New Ubuntu computer").open(&mut open).collapsible(false).resizable(false).default_width(440.0).show(ctx,|ui|{
-   ui.label(RichText::new("A fresh environment for your next task.").color(MUTED));ui.add_space(18.0);ui.label("Computer name");ui.add(egui::TextEdit::singleline(&mut self.name).desired_width(400.0));ui.add_space(14.0);
+   ui.label(RichText::new("A fresh environment for your next task.").color(palette(ui).muted));ui.add_space(18.0);ui.label("Computer name");ui.add(egui::TextEdit::singleline(&mut self.name).desired_width(400.0));ui.add_space(14.0);
    ui.horizontal(|ui|{ui.label("Memory capacity");egui::ComboBox::from_id_salt("memory").selected_text(format!("{} MiB",self.memory)).show_ui(ui,|ui|{for m in[768,1024,2048,4096]{ui.selectable_value(&mut self.memory,m,format!("{m} MiB"));}});});ui.add_space(16.0);
-   ui.label(RichText::new("Ubuntu 24.04 LTS · 2 CPUs · Temporary disk · 1 hour").size(13.0).color(MUTED));
-   if let Some(status)=&self.status{let image=&status.image;if !image.message.is_empty(){ui.add_space(12.0);ui.label(RichText::new(&image.message).size(12.0).color(MUTED));if !image.ready&&image.downloaded_bytes>0&&let Some(total)=image.total_bytes{ui.add(egui::ProgressBar::new(image.downloaded_bytes as f32/total as f32).text(format!("{} / {} MiB",image.downloaded_bytes/1048576,total/1048576)));}}}
-   ui.add_space(18.0);if ui.add_enabled(!self.busy&&self.status.is_some(),egui::Button::new(RichText::new("Launch Ubuntu").color(BG)).fill(ACCENT)).clicked(){self.action(reqwest::Method::POST,"/v1/sessions".into(),Some(json!({"name":self.name,"memory_mib":self.memory,"idle_memory_mib":512,"ttl_seconds":3600})),"create");}
+   ui.label(RichText::new("Ubuntu 24.04 LTS · 2 CPUs · Temporary disk · 1 hour").size(13.0).color(palette(ui).muted));
+   if let Some(status)=&self.status{let image=&status.image;if !image.message.is_empty(){ui.add_space(12.0);ui.label(RichText::new(&image.message).size(12.0).color(palette(ui).muted));if !image.ready&&image.downloaded_bytes>0&&let Some(total)=image.total_bytes{ui.add(egui::ProgressBar::new(image.downloaded_bytes as f32/total as f32).text(format!("{} / {} MiB",image.downloaded_bytes/1048576,total/1048576)));}}}
+   ui.add_space(18.0);if ui.add_enabled(!self.busy&&self.status.is_some(),egui::Button::new(RichText::new("Launch Ubuntu").color(palette(ui).bg)).fill(palette(ui).accent)).clicked(){self.action(reqwest::Method::POST,"/v1/sessions".into(),Some(json!({"name":self.name,"memory_mib":self.memory,"idle_memory_mib":512,"ttl_seconds":3600})),"create");}
   });
         self.new_computer &= open;
     }
 }
 impl eframe::App for Desktop {
+    fn clear_color(&self, _visuals: &egui::Visuals) -> [f32; 4] {
+        egui::Rgba::from(theme_palette(self.theme).bg).to_array()
+    }
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.collect(ctx);
         if self.desktop_open {
@@ -668,7 +762,7 @@ impl eframe::App for Desktop {
         egui::Panel::top("header")
             .frame(
                 egui::Frame::new()
-                    .fill(BG)
+                    .fill(palette(ui).bg)
                     .inner_margin(egui::Margin::symmetric(24, 16)),
             )
             .show(ui, |ui| {
@@ -676,13 +770,26 @@ impl eframe::App for Desktop {
                     draw_logo(ui);
                     ui.label(RichText::new("OpenVM").size(22.0).strong());
                     ui.add_space(12.0);
-                    ui.label(RichText::new("Computer Manager").size(14.0).color(MUTED));
+
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        let previous = self.theme;
+                        ui.horizontal(|ui| {
+                            ui.selectable_value(&mut self.theme, egui::Theme::Light, "Light");
+                            ui.selectable_value(&mut self.theme, egui::Theme::Dark, "Dark");
+                        });
+                        if previous != self.theme {
+                            ui.ctx().set_theme(self.theme);
+                            let value = json!({"theme": if self.theme == egui::Theme::Dark {"dark"} else {"light"}});
+                            if let Err(error) = private_dir(&openvm_core::data_dir()).and_then(|_| private_write(&openvm_core::data_dir().join("appearance.json"), value.to_string().as_bytes())) {
+                                self.message = format!("Could not save appearance: {error}");
+                            }
+                        }
+
                         if ui
                             .add_enabled(
                                 !self.busy,
                                 egui::Button::new("Connect agent to Codex")
-                                    .fill(Color32::from_rgb(39, 52, 73)),
+                                    .fill(ui.visuals().selection.bg_fill),
                             )
                             .clicked()
                         {
@@ -700,7 +807,7 @@ impl eframe::App for Desktop {
                                 "Connecting…"
                             })
                             .size(12.0)
-                            .color(MUTED),
+                            .color(palette(ui).muted),
                         );
                     });
                 });
@@ -708,7 +815,7 @@ impl eframe::App for Desktop {
         egui::Panel::bottom("status")
             .frame(
                 egui::Frame::new()
-                    .fill(PANEL)
+                    .fill(palette(ui).panel)
                     .inner_margin(egui::Margin::symmetric(20, 10)),
             )
             .show(ui, |ui| {
@@ -720,103 +827,39 @@ impl eframe::App for Desktop {
                             &self.message
                         })
                         .size(12.0)
-                        .color(if self.busy { ACCENT } else { MUTED }),
+                        .color(if self.busy {
+                            palette(ui).accent
+                        } else {
+                            palette(ui).muted
+                        }),
                     );
                 });
                 ui.horizontal(|ui| {
                     ui.label(
                         RichText::new("Rust native · Request-driven frames · Disposable Ubuntu")
                             .size(11.0)
-                            .color(MUTED),
+                            .color(palette(ui).muted),
                     );
                 });
             });
-        egui::Panel::left("computers")
-            .exact_size(244.0)
-            .frame(
-                egui::Frame::new()
-                    .fill(Color32::from_rgb(21, 24, 30))
-                    .inner_margin(egui::Margin::same(16)),
-            )
-            .show(ui, |ui| {
-                ui.add(
-                    egui::TextEdit::singleline(&mut self.filter)
-                        .hint_text("Find a computer")
-                        .desired_width(206.0),
-                );
-                ui.add_space(20.0);
-                let sessions = self
-                    .status
-                    .as_ref()
-                    .map(|s| s.sessions.clone())
-                    .unwrap_or_default();
-                ui.label(
-                    RichText::new(format!("Local computers  ·  {}", sessions.len()))
-                        .size(12.0)
-                        .color(MUTED),
-                );
-                ui.add_space(10.0);
-                for s in sessions
-                    .iter()
-                    .filter(|s| s.name.to_lowercase().contains(&self.filter.to_lowercase()))
-                {
-                    let selected = self.selected.as_ref() == Some(&s.id);
-                    let response = egui::Frame::new()
-                        .fill(if selected {
-                            Color32::from_rgb(43, 56, 76)
-                        } else {
-                            Color32::TRANSPARENT
-                        })
-                        .corner_radius(7)
-                        .inner_margin(12)
-                        .show(ui, |ui| {
-                            ui.horizontal(|ui| {
-                                computer_icon(ui, s.status == "ready");
-                                ui.vertical(|ui| {
-                                    ui.label(RichText::new(&s.name).size(14.0).strong());
-                                    ui.label(
-                                        RichText::new(format!("{} · Ubuntu", s.status))
-                                            .size(12.0)
-                                            .color(MUTED),
-                                    );
-                                });
-                            });
-                        })
-                        .response
-                        .interact(egui::Sense::click());
-                    if response.clicked() && !self.busy {
-                        self.selected = Some(s.id.clone());
-                        self.texture = None;
-                        self.desktop_open = false;
-                        self.frame_at = None;
-                    }
-                    ui.add_space(6.0);
-                }
-                ui.add_space(20.0);
-                if sessions.is_empty() {
-                    ui.label(RichText::new("No computers yet.").size(14.0).color(MUTED));
-                }
-                ui.with_layout(egui::Layout::bottom_up(egui::Align::Min), |ui| {
-                    ui.label(
-                        RichText::new(
-                            "Original images stay cached. Session changes are temporary.",
-                        )
-                        .size(12.0)
-                        .color(MUTED),
-                    );
-                    ui.add_space(8.0);
-                    ui.separator();
-                    ui.add_space(8.0);
-                    ui.label(
-                        RichText::new(format!(
-                            "Ubuntu 24.04 LTS · {}",
-                            openvm_core::image::architecture()
-                        ))
-                        .size(13.0),
-                    );
-                });
-            });
-        egui::CentralPanel::default().frame(egui::Frame::new().fill(BG).inner_margin(egui::Margin::same(24))).show(ui,|ui|{
+        egui::CentralPanel::default().frame(egui::Frame::new().fill(palette(ui).panel).corner_radius(16).outer_margin(16).inner_margin(egui::Margin::same(24))).show(ui,|ui|{
+   let sessions = self.status.as_ref().map(|s| s.sessions.clone()).unwrap_or_default();
+   if !sessions.is_empty() {
+    ui.horizontal(|ui| {
+     ui.label(RichText::new("Computer").color(palette(ui).muted));
+     let mut selected = self.selected.clone();
+     egui::ComboBox::from_id_salt("computer-picker")
+      .selected_text(self.session().map(|s|s.name).unwrap_or_else(||"Choose computer".into()))
+      .width(260.0).show_ui(ui, |ui| {
+       for session in &sessions {
+        ui.add_enabled_ui(!self.busy, |ui| {ui.selectable_value(&mut selected, Some(session.id.clone()), format!("{} · {}", session.name, session.status));});
+       }
+      });
+     if selected != self.selected {self.selected=selected;self.texture=None;self.desktop_open=false;self.frame_at=None;}
+     ui.label(RichText::new(format!("{} local", sessions.len())).size(12.0).color(palette(ui).muted));
+    });
+    ui.add_space(16.0);
+   }
    let session=self.session();let ready=session.as_ref().is_some_and(|s|s.status=="ready");
    ui.horizontal(|ui|{
     if tool_button(ui,"New computer",Tool::New,!self.busy){self.new_computer=true;}
@@ -827,8 +870,8 @@ impl eframe::App for Desktop {
    });
    ui.add_space(12.0);ui.separator();ui.add_space(20.0);
    if let Some(s)=session{
-    ui.horizontal(|ui|{ui.label(RichText::new(&s.name).size(25.0).strong());ui.add_space(8.0);ui.label(RichText::new(&s.status).size(12.0).color(if ready{Color32::from_rgb(126,202,163)}else{MUTED}));});
-    ui.label(RichText::new(format!("Ubuntu 24.04 LTS · {} · {}",s.accelerator.to_uppercase(),if s.desktop_status.as_deref()==Some("preparing"){"Desktop packages are installing"}else{"Disposable computer"})).size(13.0).color(MUTED));ui.add_space(18.0);
+    ui.horizontal(|ui|{ui.label(RichText::new(&s.name).size(25.0).strong());ui.add_space(8.0);ui.label(RichText::new(&s.status).size(12.0).color(if ready{if ui.visuals().dark_mode {Color32::from_rgb(126,202,163)} else {Color32::from_rgb(24,116,69)}}else{palette(ui).muted}));});
+    ui.label(RichText::new(format!("Ubuntu 24.04 LTS · {} · {}",s.accelerator.to_uppercase(),if s.desktop_status.as_deref()==Some("preparing"){"Desktop packages are installing"}else{"Disposable computer"})).size(13.0).color(palette(ui).muted));ui.add_space(18.0);
     ui.horizontal(|ui|{for(index,label)in["Details","Console","System","Memory"].iter().enumerate(){if ui.selectable_label(self.tab==index,*label).clicked(){self.tab=index;if index==1&&self.texture.is_none()&&s.desktop_status.as_deref()==Some("ready")&&!self.busy{self.action(reqwest::Method::POST,format!("/v1/sessions/{}/screenshot",s.id),None,"frame");}}}});
     ui.add_space(12.0);ui.separator();ui.add_space(20.0);
     egui::ScrollArea::vertical().show(ui,|ui|{match self.tab{
@@ -838,8 +881,8 @@ impl eframe::App for Desktop {
      _=>self.memory_view(ui,&s),
     }});
    }else{
-    ui.add_space(38.0);ui.label(RichText::new("Your next computer is one click away.").size(27.0));ui.add_space(14.0);ui.label(RichText::new("Create a fresh Ubuntu environment for your agent. Use its real desktop, run commands, install packages, then discard the session.").color(MUTED));ui.add_space(24.0);
-    if ui.add_enabled(!self.busy,egui::Button::new(RichText::new("Create Ubuntu computer").color(BG)).fill(ACCENT)).clicked(){self.new_computer=true;}
+    ui.add_space(38.0);ui.label(RichText::new("Your next computer is one click away.").size(27.0));ui.add_space(14.0);ui.label(RichText::new("Create a fresh Ubuntu environment for your agent. Use its real desktop, run commands, install packages, then discard the session.").color(palette(ui).muted));ui.add_space(24.0);
+    if ui.add_enabled(!self.busy,egui::Button::new(RichText::new("Create Ubuntu computer").color(palette(ui).bg)).fill(palette(ui).accent)).clicked(){self.new_computer=true;}
     ui.add_space(36.0);detail_group(ui,"Built for disposable work",&[("Guest","Ubuntu 24.04 LTS".into()),("Interface","Native Rust · no WebView".into()),("Memory","Demand-paged, guest-aware reclamation".into()),("Agent access","Codex skill · GUI + shell".into())]);
    }
   });
@@ -857,7 +900,7 @@ impl eframe::App for Desktop {
                         self.desktop_open = false;
                     }
                     egui::CentralPanel::default()
-                        .frame(egui::Frame::new().fill(BG).inner_margin(14))
+                        .frame(egui::Frame::new().fill(palette(ui).bg).inner_margin(14))
                         .show(ui, |ui| {
                             self.desktop_view(ui);
                         });
@@ -886,7 +929,7 @@ fn tool_button(ui: &mut egui::Ui, label: &str, kind: Tool, enabled: bool) -> boo
     } else if matches!(kind, Tool::Power) {
         Color32::from_rgb(213, 145, 145)
     } else {
-        ACCENT
+        palette(ui).accent
     };
     let stroke = Stroke::new(1.8, color);
     let p = ui.painter();
@@ -926,28 +969,6 @@ fn tool_button(ui: &mut egui::Ui, label: &str, kind: Tool, enabled: bool) -> boo
     }
     response.clicked()
 }
-fn computer_icon(ui: &mut egui::Ui, ready: bool) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::new(30.0, 34.0), egui::Sense::hover());
-    let r = egui::Rect::from_min_size(rect.min + Vec2::new(1.0, 3.0), Vec2::new(26.0, 19.0));
-    ui.painter()
-        .rect_stroke(r, 3, Stroke::new(1.4, ACCENT), egui::StrokeKind::Inside);
-    ui.painter().line_segment(
-        [
-            rect.min + Vec2::new(14.0, 22.0),
-            rect.min + Vec2::new(14.0, 27.0),
-        ],
-        Stroke::new(1.4, ACCENT),
-    );
-    ui.painter().circle_filled(
-        rect.min + Vec2::new(25.0, 27.0),
-        3.5,
-        if ready {
-            Color32::from_rgb(126, 202, 163)
-        } else {
-            MUTED
-        },
-    );
-}
 fn detail_group(ui: &mut egui::Ui, title: &str, rows: &[(&str, String)]) {
     ui.label(RichText::new(title).size(16.0).strong());
     ui.add_space(10.0);
@@ -956,7 +977,7 @@ fn detail_group(ui: &mut egui::Ui, title: &str, rows: &[(&str, String)]) {
         .spacing([20.0, 9.0])
         .show(ui, |ui| {
             for (label, value) in rows {
-                ui.label(RichText::new(*label).size(13.0).color(MUTED));
+                ui.label(RichText::new(*label).size(13.0).color(palette(ui).muted));
                 ui.label(RichText::new(value).size(13.0));
                 ui.end_row();
             }

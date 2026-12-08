@@ -28,7 +28,7 @@ open native-dist/OpenVM.app
 
 Select **New computer**, choose a name and RAM capacity, then **Launch Ubuntu**. The first launch downloads the official, SHA-256-verified Ubuntu cloud image (approximately 588 MiB). The desktop app starts the local service automatically. It boots Ubuntu, then installs and opens a real Xfce desktop when ready. Initial graphical setup takes several minutes because packages are installed inside the disposable guest.
 
-The VirtualBox-inspired manager keeps computers in a sidebar, with **Show desktop**, **System shell**, and **Discard** actions. Details, Console, System, and Memory tabs expose the same live machine. Desktop previews are captured on request.
+The VirtualBox-inspired manager uses a top computer selector, with **Show desktop**, **System shell**, and **Discard** actions. Details, Console, System, and Memory tabs expose the same live machine. Desktop previews are captured on request.
 
 Agent-created sessions remain headless until `desktop` is requested. This keeps terminal-only jobs smaller.
 

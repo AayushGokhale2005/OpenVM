@@ -14,6 +14,8 @@ else
 fi
 app=native-dist/OpenVM.app
 mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/Resources"
+cp assets/openvm.icns "$app/Contents/Resources/OpenVM.icns"
 cp "target/$profile/openvm-desktop" "$app/Contents/MacOS/openvm-desktop"
 cp "target/$profile/openvm" "$app/Contents/MacOS/openvm"
 cat > "$app/Contents/Info.plist" <<'PLIST'
@@ -24,6 +26,7 @@ cat > "$app/Contents/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>org.openvm.desktop</string>
 <key>CFBundleName</key><string>OpenVM</string>
 <key>CFBundleDisplayName</key><string>OpenVM</string>
+<key>CFBundleIconFile</key><string>OpenVM.icns</string>
 <key>CFBundleVersion</key><string>0.2.0</string>
 <key>CFBundleShortVersionString</key><string>0.2.0</string>
 <key>CFBundlePackageType</key><string>APPL</string>

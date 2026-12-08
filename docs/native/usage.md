@@ -4,16 +4,20 @@
 
 Install QEMU and OpenSSH, build with `cargo build --workspace --release`, and run `target/release/openvm-desktop`. On macOS, `scripts/package-native-macos.sh` creates `native-dist/OpenVM.app` with the CLI beside the GUI executable.
 
+The app icon uses the same cube geometry and blue accent as the manager logo. Its PNG and macOS ICNS assets are committed, so ordinary builds require no image tools. To regenerate them, run `python3 scripts/generate-app-icon.py` on macOS with Pillow installed; keep the geometry synchronized with `draw_logo` in the desktop source.
+
 The desktop app connects to an existing local OpenVM service or starts its own. Closing a desktop that owns the service shuts down that service and its VMs. Closing a desktop connected to a separately started service leaves that service running for agents.
 
 `openvm doctor` reports tool availability and the selected architecture. Apple Silicon uses the official arm64 image; x86-64 hosts use amd64. macOS uses HVF; Linux selects KVM when `/dev/kvm` exists, otherwise TCG. The accelerator actually selected is reported in session status.
+
+Use **Light** or **Dark** in the header to change appearance. Dark is the initial default, and the choice is saved locally for the next launch. The manager has no sidebar; its top selector switches between running computers. Rounded controls and surfaces follow the selected theme.
 
 ## Open Ubuntu
 
 1. Select **New computer**, choose RAM and a session name, then **Launch Ubuntu**.
 2. Wait for the verified image download, hardware boot, and cloud-init readiness.
 3. The desktop app requests graphical setup and opens the actual Ubuntu Xfce desktop. The first setup installs packages inside the VM and can take several minutes.
-4. Select an existing ready session in the sidebar and use **Show desktop** to reopen its separate native window. The **Console** tab embeds the same guest view; **System shell** opens command execution.
+4. Select an existing ready session from the top computer selector and use **Show desktop** to reopen its separate native window. The **Console** tab embeds the same guest view; **System shell** opens command execution.
 
 The desktop view supports clicks, right clicks, dragging, text input, common keys, and explicit frame refresh. Frames are captured from the guest X11 server, not recreated in Rust. The controls below the frame send text and key actions into the guest.
 

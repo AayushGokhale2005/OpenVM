@@ -13,3 +13,5 @@ The native app inherits the dark neutral palette and restrained control language
 
 ## VirtualBox-inspired manager (December 8, 2026)
 The user requested VirtualBox as the native layout reference. The app now uses a persistent computer list, icon action toolbar, machine details, a requested-frame preview, and Details/Console/System/Memory tabs. Show desktop opens the actual Ubuntu view; it never generates substitute guest windows. The source reference is Oracle's VirtualBox Manager documentation: https://docs.oracle.com/en/virtualization/virtualbox/7.0/user/Introduction.html . The dark OpenVM palette and cube mark remain its own identity. No image-generation reference screen is required for these functional native controls.
+
+The native manager now uses a top computer selector instead of a sidebar. Rounded 16px content surfaces and 10px controls soften the native shell. Light and dark appearances share geometry, with dark as the first-launch default and the choice persisted locally. The macOS icon matches the in-app blue cube mark.
