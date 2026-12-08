@@ -1,83 +1,97 @@
 # OpenVM
 
-**A real Linux desktop, running in your browser.**
+**Disposable Ubuntu computers for AI agents. A lightweight native Rust interface.**
 
-OpenVM uses [v86](https://github.com/copy/v86) to emulate a 32-bit x86 computer with WebAssembly. The desktop, applications, terminal, and filesystem belong to the Linux guest. React provides the surrounding controls.
+OpenVM starts real Ubuntu 24.04 LTS virtual machines using QEMU and hardware acceleration where available. Agents can use **both the graphical desktop and the shell in the same session**: inspect a screenshot, move the mouse, type into an application, execute code, or install packages.
 
-No accounts or remote compute. Guest changes are discarded when the session ends. Internet traffic uses a configurable network relay; computation stays on your device.
+The application uses Rust and egui, with no Electron or browser runtime. Desktop frames and command results are transferred only when requested; there is no continuous video stream.
 
-![OpenVM running Damn Small Linux with its branded desktop wallpaper](artifacts/openvm-desktop.png)
+![An agent operating an actual Ubuntu Xfce terminal](artifacts/native/gui-system-proof.jpg)
 
-## Quick start
+## Run the native app
 
-Requires **Node.js 22+**, npm, and a desktop browser.
-
-```bash
-git clone https://github.com/AayushGokhale2005/OpenVM.git
-cd OpenVM
-npm install
-npm run setup:vm
-npm run dev
-```
-
-Open the local URL printed by Vite. Setup downloads and verifies approximately 53 MB of emulator, firmware, and Linux assets. These generated files are excluded from Git.
-
-Choose your memory allocation, name the session, and select **Launch Linux**. Cold boot usually takes **30–90 seconds**, depending on your device. The BIOS and Linux boot output are real; no saved VM snapshot is used.
-
-## What you can do
-
-- Run Damn Small Linux 4.11 RC2 with its original X11 desktop and applications.
-- Use a terminal, file manager, text editors, and the guest filesystem.
-- Allocate 128, 256, or 512 MB of guest RAM, with 16 MB of video memory.
-- Pause, resume, restart, enter fullscreen, or switch between native and fitted display modes.
-- Access the internet through a public or self-hosted v86-compatible relay.
-- Start a fresh session without retaining changes from the previous guest.
-
-## Controls
-
-| Action | Control |
-| --- | --- |
-| Send keyboard input | Click the guest display |
-| Capture relative mouse movement | **Capture mouse** in the toolbar |
-| Release mouse capture | **Escape** |
-| Release keyboard and mouse focus | **Ctrl + Alt + Escape** |
-| Continue a paused guest | **Resume** |
-| Discard changes and boot again | **Restart** |
-| Discard the session and return home | **Shutdown** |
-
-Browser and operating system shortcuts may remain reserved. A hardware keyboard and mouse are recommended.
-
-## Development commands
+Requirements: **Rust 1.95+**, QEMU, and OpenSSH. macOS Apple Silicon is the exercised platform; Linux has a native backend but still needs runtime verification.
 
 ```bash
-npm run setup:vm                       # Download, customize, and verify VM assets
-npm run dev                            # Start the local development server
-npm run build                          # Check TypeScript and build dist/
-npx playwright install chromium        # Install the test browser once
-npm run test                           # Run homepage and real-VM integration tests
-node scripts/verify-vm-assets.mjs       # Verify generated assets against their manifest
+# macOS
+brew install qemu
+cargo build --workspace --release
+./target/release/openvm-desktop
 ```
 
-Tests cold-boot real VMs and can take several minutes. They do not mock Linux or the emulator.
+For a double-clickable macOS app:
+
+```bash
+./scripts/package-native-macos.sh
+open native-dist/OpenVM.app
+```
+
+Select **New computer**, choose a name and RAM capacity, then **Launch Ubuntu**. The first launch downloads the official, SHA-256-verified Ubuntu cloud image (approximately 588 MiB). The desktop app starts the local service automatically. It boots Ubuntu, then installs and opens a real Xfce desktop when ready. Initial graphical setup takes several minutes because packages are installed inside the disposable guest.
+
+The VirtualBox-inspired manager keeps computers in a sidebar, with **Show desktop**, **System shell**, and **Discard** actions. Details, Console, System, and Memory tabs expose the same live machine. Desktop previews are captured on request.
+
+Agent-created sessions remain headless until `desktop` is requested. This keeps terminal-only jobs smaller.
+
+## Connect Codex
+
+Click **Connect agent to Codex** in the app. It installs the bundled `openvm` skill into `~/.agents/skills/openvm`, together with a helper pointing to this installation. It does not embed a token in the skill or alter unrelated Codex settings.
+
+Use `$openvm` in Codex. The skill is available on the next turn; restart Codex if it does not appear. An unrelated existing skill with the same folder name is preserved rather than overwritten.
+
+## Agent interfaces
+
+```bash
+# Headless service, if the desktop app is not running
+./target/release/openvm serve
+
+# Create a disposable computer
+./target/release/openvm create --name experiment --memory 1024 --wait
+
+# Use the system
+./target/release/openvm exec <session-id> --command 'cat /etc/os-release; python3 --version'
+./target/release/openvm exec <session-id> --timeout 300 \
+  --command 'sudo apt-get update && sudo apt-get install -y python3-venv'
+
+# Use the real GUI on the same computer
+./target/release/openvm desktop <session-id>
+./target/release/openvm screenshot <session-id> --output /tmp/ubuntu.jpg
+./target/release/openvm input <session-id> --kind click --x 567 --y 777
+./target/release/openvm input <session-id> --kind text --text 'echo hello'
+./target/release/openvm input <session-id> --kind key --key Return
+
+# Discard the computer
+./target/release/openvm destroy <session-id>
+```
+
+Screenshots are actual guest frames at 1280 × 800. GUI and shell operations share files, applications, and processes. The API returns structured results and real exit codes.
+
+## How memory efficiency works
+
+- **Demand-paged RAM:** a sparse, file-backed QEMU memory region with preallocation disabled. The host manages page residency instead of eagerly allocating a separate application buffer for every guest byte.
+- **Guest-aware ballooning:** after an idle period, OpenVM requests a smaller guest budget only when the guest reports enough available memory. Active requests restore the configured budget.
+- **Copy-on-write storage:** each VM writes into its own temporary qcow2 overlay; the verified Ubuntu base is shared read-only.
+- **On-demand interaction:** commands, screenshots, and input are discrete authenticated requests. A desktop is not installed or rendered for a headless agent unless requested.
+
+This is **local virtualization with demand paging and memory reclamation**, not remote RAM streaming. Active working memory still needs physical RAM; paging trades RAM pressure for storage I/O and latency. Configured capacity, balloon target, actual guest memory, QEMU RSS, and RAM-file disk allocation are displayed separately.
 
 ## Documentation
 
 | Guide | Contents |
 | --- | --- |
-| [Using OpenVM](docs/usage.md) | Desktop applications, controls, temporary storage, and troubleshooting |
-| [Networking](docs/networking.md) | Relay configuration, internet access, and browser limitations |
-| [Architecture and VM assets](docs/development.md) | Engine ownership, asset integrity, image customization, and future distributions |
-| [Deployment](docs/deployment.md) | Static hosting and Cloudflare Pages configuration |
-| [Verification](TESTING.md) | Test coverage, results, and remaining compatibility checks |
-| [Licenses and attribution](docs/licenses.md) | Application, emulator, firmware, Linux image, and wallpaper sources |
-| [Contributing](CONTRIBUTING.md) | Local workflow and pull request guidance |
+| [Native app and agents](docs/native/usage.md) | GUI, CLI, Codex skill, and troubleshooting |
+| [Architecture and memory](docs/native/architecture.md) | Lifecycle, RAM policy, API boundaries, and resource costs |
+| [Verification](docs/native/testing.md) | Real Ubuntu and GUI/system acceptance checks |
+| [Legacy browser demo](docs/legacy-browser.md) | Previous v86/DSL browser implementation |
+| [Contributing](CONTRIBUTING.md) | Development workflow |
 
-## Current limitations
+## Scope and limitations
 
-OpenVM runs a legacy Linux distribution. Its browsers cannot render every modern HTTPS or JavaScript-heavy website, even when networking works. Emulation is slower than native execution, and total browser memory exceeds the configured guest RAM.
+The current native app targets macOS and Linux, not Windows. QEMU is an external dependency, and the application is not notarized. Linux runtime testing, packaging installers, and remote hosts remain future work.
 
-Chromium is tested. Firefox, Edge, Safari, and headed pointer capture still need compatibility verification. The bundled Beaver editor stalled during scripted editing; file editing is verified with `vi`. See [verification notes](TESTING.md) for details.
+Desktop interaction is deliberately request-driven: it is a screenshot-and-input interface, not a high-frame-rate remote-desktop stream. First-use desktop installation requires working Ubuntu package repositories. VM data, SSH keys, and RAM backing files are discarded on destruction/expiry; the verified base-image cache remains. Session lifetime defaults to one hour. There is no automatic file-export bridge.
+
+The old React/v86 browser application remains in the repository as a legacy implementation; `npm run dev` starts that demo, **not** the new Rust Ubuntu app.
 
 ## License
 
-OpenVM application code is [MIT licensed](LICENSE). Third-party software, firmware, fonts, and the guest image retain their own licenses. See [licenses and attribution](docs/licenses.md).
+OpenVM code is [MIT licensed](LICENSE). QEMU, Ubuntu packages, Rust crates, and legacy browser assets retain their own licenses. Ubuntu images come from [Canonical's official cloud image release](https://cloud-images.ubuntu.com/releases/noble/release-20261017/); QEMU is supplied separately. See the [legacy notices](docs/licenses.md) for previously bundled components.

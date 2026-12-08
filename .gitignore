@@ -13,3 +13,9 @@ playwright-report/
 .env.*
 !.env.example
 *.log
+
+# Native runtime: private keys, bearer tokens, disposable disks and RAM backing
+target/
+.openvm/
+
+native-dist/

@@ -16,3 +16,6 @@ Minimal Linear/Vercel-inspired interface, neutral palette, compact controls. Dar
 The user supplied a detailed implementation brief. Upstream v86's DSL configuration supplies the image reference. Cold boot observed around 30–90 seconds. User requested a generated OpenVM wallpaper inside the guest.
 ## Product principles
 Real guest output; truthful progress; local execution; disposable sessions; focus on the guest.
+
+## Native Ubuntu direction (December 8, 2026)
+The user selected a local Rust desktop app first. The primary product is now disposable Ubuntu 24.04 LTS sessions for agents, with both real GUI input/screenshots and shell access. A native button installs the local Codex skill. Demand-paged file-backed memory, guest-aware idle ballooning and request-driven frames replace unverified RAM-streaming claims. Remote execution hosts are future work. The browser/v86 implementation is retained as legacy.

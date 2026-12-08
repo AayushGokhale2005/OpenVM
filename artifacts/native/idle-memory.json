@@ -1,0 +1,33 @@
+{
+  "architecture": "arm64",
+  "image": {
+    "downloaded_bytes": 616522752,
+    "message": "Ubuntu 24.04 LTS · verified",
+    "ready": true,
+    "total_bytes": null
+  },
+  "sessions": [
+    {
+      "accelerator": "hvf",
+      "active_commands": 0,
+      "created_at": 1796742515,
+      "desktop_status": "ready",
+      "distribution": "Ubuntu 24.04 LTS",
+      "expires_at": 1796746115,
+      "id": "795c72bc-a756-48d7-8e32-8d1300ba8aa7",
+      "memory": {
+        "configured_mib": 1024,
+        "guest_actual_mib": 512,
+        "host_rss_mib": 138,
+        "ram_file_allocated_mib": 1023,
+        "target_mib": 512
+      },
+      "name": "Ubuntu workspace",
+      "pid": 84580,
+      "ssh_port": 56116,
+      "status": "ready"
+    }
+  ],
+  "skill_installed": true,
+  "version": "0.2.0"
+}

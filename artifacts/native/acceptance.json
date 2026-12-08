@@ -1,0 +1,19 @@
+{
+  "session": "795c72bc-a756-48d7-8e32-8d1300ba8aa7",
+  "checks": [
+    "unauthenticated or browser-origin request rejected",
+    "unauthenticated or browser-origin request rejected",
+    "real Ubuntu and Python execution",
+    "guest failure exit code is preserved",
+    "valid JPEG: acceptance-before.jpg",
+    "GUI-typed command creates a file readable by system access",
+    "valid JPEG: acceptance-after.jpg",
+    "updated frame differs from earlier capture",
+    "session RAM and overlay exist while running",
+    "destroy removes disk, seed, keys, and RAM backing",
+    "owned QEMU process has stopped",
+    "next VM starts without previous filesystem changes"
+  ],
+  "status": "passed",
+  "host": "Darwin arm64"
+}

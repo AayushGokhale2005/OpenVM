@@ -1,28 +1,36 @@
 # Contributing
 
-## Local setup
+## Native Rust app
 
-Follow the [quick start](README.md#quick-start). Use Node.js 22+ and install the Playwright browser before running the integration tests:
+Use Rust 1.95 or newer. Install QEMU and OpenSSH for real VM tests.
 
 ```bash
+cargo fmt --all --check
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo build --workspace --release --locked
+```
+
+See [native usage](docs/native/usage.md) and [architecture](docs/native/architecture.md). Test actual Ubuntu boot, GUI operations, shell execution, and cleanup when changing the manager, input, or memory policy. Record the host, accelerator, guest version, and measured metrics. Do not replace guest behavior with mocked UI or advertise unmeasured memory savings.
+
+## Legacy browser app
+
+The old browser demo uses Node.js 22+, npm, and Playwright:
+
+```bash
+npm ci
+npm run setup:vm
 npx playwright install chromium
 npm run build
-node scripts/verify-vm-assets.mjs
 npm run test
 ```
 
-## Changes
+## Changes and pull requests
 
-Keep the emulator lifecycle independent of React. Render the guest through v86's native display adapter, preserve temporary storage, and use genuine guest behavior when validating VM changes.
+Keep generated VM images, overlays, RAM files, SSH keys, tokens, build artifacts, and test results out of Git. Commit upstream source changes and integrity digests together. Do not disable checksum checks to accept an unexpected image.
 
-Do not commit generated VM binaries, ISO parts, `node_modules`, build output, or test results. Commit changes to source asset URLs and integrity digests together. Explain any upstream version or guest-image change.
-
-Update the relevant guide when changing setup, networking, controls, deployment, or compatibility. Keep known limitations explicit.
-
-## Pull requests
-
-Describe the problem, the resulting behavior, and the checks you ran. For VM or input changes, include the browser/version and the guest actions exercised. For visible interface changes, include a screenshot where useful.
+Describe the problem, resulting behavior, and checks run. Include real screenshots for visible changes and guest-side evidence for GUI/system integration. Update documentation when changing setup, networking, controls, deployment, or compatibility.
 
 ## Reporting bugs
 
-Include your browser and operating system, allocated guest RAM, steps to reproduce, and any visible error or console output. For networking problems, identify the relay and whether a simple guest HTTP request works. Do not include credentials or private guest data.
+Include your host OS/architecture, QEMU version, actual accelerator, guest RAM, reproduction steps, and the visible error. Remove credentials and private guest data from reports. For desktop issues, distinguish boot readiness, first-use package installation, frame capture, and input delivery.
