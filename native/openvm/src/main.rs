@@ -18,6 +18,13 @@ enum Commands {
     Serve,
     Prepare,
     Status,
+    Activity,
+    Pause {
+        id: String,
+    },
+    Resume {
+        id: String,
+    },
     Doctor,
     Create {
         #[arg(long, default_value = "Ubuntu workspace")]
@@ -88,6 +95,13 @@ async fn run() -> Result<()> {
         }
         Commands::Prepare => api::request(Method::POST, "/v1/image", None).await?,
         Commands::Status => api::request(Method::GET, "/v1/status", None).await?,
+        Commands::Activity => api::request(Method::GET, "/v1/activity", None).await?,
+        Commands::Pause { id } => {
+            api::request(Method::POST, &format!("/v1/sessions/{id}/pause"), None).await?
+        }
+        Commands::Resume { id } => {
+            api::request(Method::POST, &format!("/v1/sessions/{id}/resume"), None).await?
+        }
         Commands::Doctor => {
             let qemu = if cfg!(target_arch = "aarch64") {
                 "qemu-system-aarch64"

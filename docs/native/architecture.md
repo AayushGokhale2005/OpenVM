@@ -55,3 +55,9 @@ A headless session runs no desktop packages until requested. Graphical setup ins
 The screenshot endpoint captures a unique temporary JPEG from the actual X11 framebuffer, returns it only on request, and deletes the capture afterward. Input is delivered to that same guest X server. Inputs can optionally request an updated frame; there is no idle video encoder or continuous desktop stream.
 
 The Rust app scales the frame without changing its aspect ratio and translates clicks back to guest coordinates. GUI and shell operations share the same filesystem and processes, so an agent can switch interfaces without changing computers.
+
+## Workspace telemetry and pause
+
+Authenticated API middleware records completed lifecycle, shell, desktop, input, image, memory and skill requests. The service retains 128 metadata-only entries in memory. GET `/v1/activity` uses the same bearer and browser-origin checks; command bodies, outputs, tokens, and image bytes are excluded. The GUI polls this metadata alongside status. It retains measured RSS samples for a 60-second graph while open; desktop images remain request-driven.
+
+POST `/v1/sessions/{id}/pause` and `/resume` issue actual QMP `stop` and `cont`. The session lock serializes the state transition against new guest operations. Pausing requires a ready/paused VM with no active operations. Shell and desktop requests require the ready state. Session expiry continues while paused.

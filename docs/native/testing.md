@@ -52,3 +52,7 @@ python3 native/tests/acceptance.py --session <session-id>
 Artifacts are in `artifacts/native/acceptance.json` and its before/after JPEGs. Unit tests also passed (four checks), and the bundled skill passed its frontmatter validator.
 
 An idle sample from the real graphical guest recorded 1024 MiB configured capacity, 512 MiB balloon target/actual usable RAM, and 138 MiB QEMU RSS. The backing file had approximately 1023 MiB of allocated disk blocks. These values describe one idle, host-dependent sample—not a guaranteed workload footprint or a universal saving percentage. See `artifacts/native/idle-memory.json`.
+
+## Compact workspace acceptance
+
+The redesigned dashboard was reviewed in the packaged native app. Source review identified and fixed VM-target selection during asynchronous desktop setup, scrolling in the new-computer form, and terminal boot errors previously shown as loading. `native/tests/workspace.py` passed 11 real-Ubuntu checks for authenticated activity, actual QMP pause/resume, shell behavior after resume, rejection of pause during an active operation, activity privacy, failure outcomes, and the 128-record cap. Its report is `artifacts/native/workspace-acceptance.json`. This script creates and discards its own VM; use an isolated `OPENVM_DATA_DIR` when testing against a service whose activity history should remain untouched.

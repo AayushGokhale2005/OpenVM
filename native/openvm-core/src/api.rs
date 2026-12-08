@@ -11,6 +11,7 @@ use axum::{
 use fs2::FileExt;
 use serde_json::{Value, json};
 use std::{
+    collections::VecDeque,
     net::{Ipv4Addr, SocketAddr},
     sync::Arc,
 };
@@ -18,6 +19,7 @@ use std::{
 struct App {
     manager: Arc<Manager>,
     token: String,
+    activity: Arc<tokio::sync::Mutex<VecDeque<Activity>>>,
 }
 type ApiResult<T> = std::result::Result<Json<T>, ApiError>;
 struct ApiError(anyhow::Error);
@@ -49,7 +51,51 @@ async fn auth(State(app): State<App>, request: Request, next: Next) -> Response 
         )
             .into_response();
     }
-    next.run(request).await
+    let path = request.uri().path().to_string();
+    let record = request.method() == axum::http::Method::POST
+        || request.method() == axum::http::Method::DELETE;
+    let start = std::time::Instant::now();
+    let response = next.run(request).await;
+    if record && let Some((action, session_id)) = activity_action(&path) {
+        let mut log = app.activity.lock().await;
+        log.push_front(Activity {
+            timestamp: now(),
+            session_id,
+            action: action.into(),
+            succeeded: response.status().is_success(),
+            elapsed_ms: start.elapsed().as_millis() as u64,
+        });
+        log.truncate(128);
+    }
+    response
+}
+fn activity_action(path: &str) -> Option<(&'static str, Option<String>)> {
+    if path == "/v1/sessions" {
+        return Some(("Computer created", None));
+    }
+    if path == "/v1/codex/install" {
+        return Some(("Codex skill installed", None));
+    }
+    if path == "/v1/image" {
+        return Some(("Ubuntu image prepared", None));
+    }
+    let mut parts = path.strip_prefix("/v1/sessions/")?.split('/');
+    let id = parts.next()?.to_string();
+    let action = match parts.next() {
+        None => "Computer discarded",
+        Some("exec") => "Shell command executed",
+        Some("desktop") => "Desktop started",
+        Some("screenshot") => "Desktop frame requested",
+        Some("input") => "Desktop input sent",
+        Some("memory") => "Memory budget changed",
+        Some("pause") => "Computer paused",
+        Some("resume") => "Computer resumed",
+        _ => return None,
+    };
+    Some((action, Some(id)))
+}
+async fn activity(State(app): State<App>) -> Json<Vec<Activity>> {
+    Json(app.activity.lock().await.iter().cloned().collect())
 }
 async fn status(State(app): State<App>) -> Json<Status> {
     Json(app.manager.status().await)
@@ -87,6 +133,14 @@ async fn memory(
 }
 async fn desktop(State(app): State<App>, Path(id): Path<String>) -> ApiResult<Value> {
     Ok(Json(app.manager.open_desktop(&id).await?))
+}
+async fn pause(State(app): State<App>, Path(id): Path<String>) -> ApiResult<Value> {
+    app.manager.set_paused(&id, true).await?;
+    Ok(Json(json!({"paused":true})))
+}
+async fn resume(State(app): State<App>, Path(id): Path<String>) -> ApiResult<Value> {
+    app.manager.set_paused(&id, false).await?;
+    Ok(Json(json!({"paused":false})))
 }
 async fn screenshot(State(app): State<App>, Path(id): Path<String>) -> ApiResult<Value> {
     Ok(Json(app.manager.screenshot(&id).await?))
@@ -170,9 +224,11 @@ pub async fn serve() -> Result<()> {
     let app = App {
         manager: manager.clone(),
         token,
+        activity: Arc::new(tokio::sync::Mutex::new(VecDeque::new())),
     };
     let router = Router::new()
         .route("/v1/status", get(status))
+        .route("/v1/activity", get(activity))
         .route("/v1/image", post(prepare))
         .route("/v1/sessions", post(create))
         .route("/v1/sessions/{id}", delete(destroy))
@@ -182,6 +238,8 @@ pub async fn serve() -> Result<()> {
         .route("/v1/sessions/{id}/desktop", post(desktop))
         .route("/v1/sessions/{id}/screenshot", post(screenshot))
         .route("/v1/sessions/{id}/input", post(input))
+        .route("/v1/sessions/{id}/pause", post(pause))
+        .route("/v1/sessions/{id}/resume", post(resume))
         .layer(DefaultBodyLimit::max(128 * 1024))
         .layer(middleware::from_fn_with_state(app.clone(), auth))
         .with_state(app);

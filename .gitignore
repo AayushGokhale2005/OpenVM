@@ -19,3 +19,7 @@ target/
 .openvm/
 
 native-dist/
+
+# Python helper bytecode
+__pycache__/
+*.pyc

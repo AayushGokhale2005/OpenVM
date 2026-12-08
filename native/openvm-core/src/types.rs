@@ -113,6 +113,14 @@ pub struct Status {
     pub sessions: Vec<SessionInfo>,
     pub skill_installed: bool,
 }
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Activity {
+    pub timestamp: u64,
+    pub session_id: Option<String>,
+    pub action: String,
+    pub succeeded: bool,
+    pub elapsed_ms: u64,
+}
 pub fn data_dir() -> PathBuf {
     std::env::var_os("OPENVM_DATA_DIR")
         .map(PathBuf::from)

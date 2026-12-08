@@ -26,15 +26,15 @@ For a double-clickable macOS app:
 open native-dist/OpenVM.app
 ```
 
-Select **New computer**, choose a name and RAM capacity, then **Launch Ubuntu**. The first launch downloads the official, SHA-256-verified Ubuntu cloud image (approximately 588 MiB). The desktop app starts the local service automatically. It boots Ubuntu, then installs and opens a real Xfce desktop when ready. Initial graphical setup takes several minutes because packages are installed inside the disposable guest.
+Select **New computer**, choose a name and RAM capacity, then **Create computer**. The first launch downloads the official, SHA-256-verified Ubuntu cloud image (approximately 588 MiB). The desktop app starts the local service automatically. It boots Ubuntu, then installs and opens a real Xfce desktop when ready. Initial graphical setup takes several minutes because packages are installed inside the disposable guest.
 
-The VirtualBox-inspired manager uses a top computer selector, with **Show desktop**, **System shell**, and **Discard** actions. Details, Console, System, and Memory tabs expose the same live machine. Desktop previews are captured on request.
+The compact workspace has Overview, Computers, AI agents, Activity, and Settings views. An active computer exposes Desktop, Terminal, Activity, Resources, and Configuration tabs. The desktop occupies the main workspace; **Open window** opens a separate native viewer. Appearance is a single setting in Settings.
 
 Agent-created sessions remain headless until `desktop` is requested. This keeps terminal-only jobs smaller.
 
 ## Connect Codex
 
-Click **Connect agent to Codex** in the app. It installs the bundled `openvm` skill into `~/.agents/skills/openvm`, together with a helper pointing to this installation. It does not embed a token in the skill or alter unrelated Codex settings.
+Open **AI agents** and click **Connect** (or **Update skill** when already installed). It installs the bundled `openvm` skill into `~/.agents/skills/openvm`, together with a helper pointing to this installation. It does not embed a token in the skill or alter unrelated Codex settings.
 
 Use `$openvm` in Codex. The skill is available on the next turn; restart Codex if it does not appear. An unrelated existing skill with the same folder name is preserved rather than overwritten.
 
@@ -94,4 +94,4 @@ The old React/v86 browser application remains in the repository as a legacy impl
 
 ## License
 
-OpenVM code is [MIT licensed](LICENSE). QEMU, Ubuntu packages, Rust crates, and legacy browser assets retain their own licenses. Ubuntu images come from [Canonical's official cloud image release](https://cloud-images.ubuntu.com/releases/noble/release-20261017/); QEMU is supplied separately. See the [legacy notices](docs/licenses.md) for previously bundled components.
+OpenVM code is [MIT licensed](LICENSE). QEMU, Ubuntu packages, Rust crates, fonts, and legacy browser assets retain their own licenses. Bundled Inter and JetBrains Mono license files are in `assets/fonts/`; SF Pro is loaded from macOS and is not redistributed. Ubuntu images come from [Canonical's official cloud image release](https://cloud-images.ubuntu.com/releases/noble/release-20261017/); QEMU is supplied separately. See the [legacy notices](docs/licenses.md) for previously bundled components.

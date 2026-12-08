@@ -1,0 +1,16 @@
+{
+  "checks": [
+    "activity requires bearer authentication",
+    "QMP confirms CPU execution paused",
+    "API reports paused state",
+    "shell is rejected while paused",
+    "QMP confirms CPU execution resumed",
+    "shell works after resume",
+    "pause refuses an in-flight guest operation",
+    "external CLI/API operations appear in activity",
+    "activity contains no commands, output or bearer token",
+    "failed operations have a failed outcome",
+    "activity is bounded at 128 records"
+  ],
+  "status": "passed"
+}

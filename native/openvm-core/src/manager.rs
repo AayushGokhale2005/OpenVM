@@ -487,6 +487,28 @@ DISPLAY=:99 xdotool getdisplaygeometry
         }
         Ok(())
     }
+    pub async fn set_paused(&self, id: &str, paused: bool) -> Result<()> {
+        // Keep this lock through QMP so new guest operations cannot race a pause.
+        let mut sessions = self.sessions.lock().await;
+        let session = sessions.get_mut(id).context("Unknown session")?;
+        ensure!(
+            matches!(session.info.status.as_str(), "ready" | "paused"),
+            "Computer must finish booting first"
+        );
+        ensure!(
+            session.info.active_commands == 0,
+            "Wait for active guest operations to finish"
+        );
+        qmp::command(
+            &session.dir.join("qmp.sock"),
+            if paused { "stop" } else { "cont" },
+            json!({}),
+        )
+        .await?;
+        session.info.status = if paused { "paused" } else { "ready" }.into();
+        session.last_call = now();
+        Ok(())
+    }
     pub async fn destroy(&self, id: &str) -> Result<()> {
         let _guard = self.lifecycle.lock().await;
         let mut s = self

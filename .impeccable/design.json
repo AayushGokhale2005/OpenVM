@@ -1,1 +1,389 @@
-{"name":"OpenVM graphite","tokens":{"background":"#101113","surface":"#17181b","border":"#303236","text":"#f4f4f5","secondary":"#a9acb3","radiusPanel":12,"radiusControl":6,"spacing":[4,8,12,16,24,32,48,72]},"authority":"User brief: minimal Linear/Vercel, neutral palette; user confirmed dark default"}
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T20:24:55.028533Z",
+  "title": "Design System: OpenVM",
+  "extensions": {
+    "colorMeta": {
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Graphite canvas",
+        "tonalRamp": [
+          "oklch(15% 0.004 260)",
+          "oklch(26% 0.004 260)",
+          "oklch(38% 0.004 260)",
+          "oklch(50% 0.004 260)",
+          "oklch(62% 0.004 260)",
+          "oklch(74% 0.004 260)",
+          "oklch(86% 0.004 260)",
+          "oklch(95% 0.004 260)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Graphite surface",
+        "tonalRamp": [
+          "oklch(15% 0.008 265)",
+          "oklch(26% 0.008 265)",
+          "oklch(38% 0.008 265)",
+          "oklch(50% 0.008 265)",
+          "oklch(62% 0.008 265)",
+          "oklch(74% 0.008 265)",
+          "oklch(86% 0.008 265)",
+          "oklch(95% 0.008 265)"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Fine neutral border",
+        "tonalRamp": [
+          "oklch(15% 0.01 265)",
+          "oklch(26% 0.01 265)",
+          "oklch(38% 0.01 265)",
+          "oklch(50% 0.01 265)",
+          "oklch(62% 0.01 265)",
+          "oklch(74% 0.01 265)",
+          "oklch(86% 0.01 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Primary text",
+        "tonalRamp": [
+          "oklch(15% 0.005 265)",
+          "oklch(26% 0.005 265)",
+          "oklch(38% 0.005 265)",
+          "oklch(50% 0.005 265)",
+          "oklch(62% 0.005 265)",
+          "oklch(74% 0.005 265)",
+          "oklch(86% 0.005 265)",
+          "oklch(95% 0.005 265)"
+        ]
+      },
+      "secondary": {
+        "role": "neutral",
+        "displayName": "Secondary text",
+        "tonalRamp": [
+          "oklch(15% 0.018 265)",
+          "oklch(26% 0.018 265)",
+          "oklch(38% 0.018 265)",
+          "oklch(50% 0.018 265)",
+          "oklch(62% 0.018 265)",
+          "oklch(74% 0.018 265)",
+          "oklch(86% 0.018 265)",
+          "oklch(95% 0.018 265)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Pale blue accent",
+        "tonalRamp": [
+          "oklch(15% 0.065 270)",
+          "oklch(26% 0.065 270)",
+          "oklch(38% 0.065 270)",
+          "oklch(50% 0.065 270)",
+          "oklch(62% 0.065 270)",
+          "oklch(74% 0.065 270)",
+          "oklch(86% 0.065 270)",
+          "oklch(95% 0.065 270)"
+        ]
+      },
+      "success": {
+        "role": "status",
+        "displayName": "Reported online or running",
+        "tonalRamp": [
+          "oklch(15% 0.1 160)",
+          "oklch(26% 0.1 160)",
+          "oklch(38% 0.1 160)",
+          "oklch(50% 0.1 160)",
+          "oklch(62% 0.1 160)",
+          "oklch(74% 0.1 160)",
+          "oklch(86% 0.1 160)",
+          "oklch(95% 0.1 160)"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Quiet selection fill",
+        "tonalRamp": [
+          "oklch(15% 0.06 260)",
+          "oklch(26% 0.06 260)",
+          "oklch(38% 0.06 260)",
+          "oklch(50% 0.06 260)",
+          "oklch(62% 0.06 260)",
+          "oklch(74% 0.06 260)",
+          "oklch(86% 0.06 260)",
+          "oklch(95% 0.06 260)"
+        ]
+      },
+      "brand-cube": {
+        "role": "brand",
+        "displayName": "Original cube blue",
+        "tonalRamp": [
+          "oklch(15% 0.09 260)",
+          "oklch(26% 0.09 260)",
+          "oklch(38% 0.09 260)",
+          "oklch(50% 0.09 260)",
+          "oklch(62% 0.09 260)",
+          "oklch(74% 0.09 260)",
+          "oklch(86% 0.09 260)",
+          "oklch(95% 0.09 260)"
+        ]
+      },
+      "light-canvas": {
+        "role": "neutral",
+        "displayName": "Pale workspace canvas",
+        "tonalRamp": [
+          "oklch(15% 0.008 260)",
+          "oklch(26% 0.008 260)",
+          "oklch(38% 0.008 260)",
+          "oklch(50% 0.008 260)",
+          "oklch(62% 0.008 260)",
+          "oklch(74% 0.008 260)",
+          "oklch(86% 0.008 260)",
+          "oklch(95% 0.008 260)"
+        ]
+      },
+      "light-surface": {
+        "role": "neutral",
+        "displayName": "White surface",
+        "tonalRamp": [
+          "oklch(15% 0 0)",
+          "oklch(26% 0 0)",
+          "oklch(38% 0 0)",
+          "oklch(50% 0 0)",
+          "oklch(62% 0 0)",
+          "oklch(74% 0 0)",
+          "oklch(86% 0 0)",
+          "oklch(95% 0 0)"
+        ]
+      },
+      "light-border": {
+        "role": "neutral",
+        "displayName": "Light separator",
+        "tonalRamp": [
+          "oklch(15% 0.01 265)",
+          "oklch(26% 0.01 265)",
+          "oklch(38% 0.01 265)",
+          "oklch(50% 0.01 265)",
+          "oklch(62% 0.01 265)",
+          "oklch(74% 0.01 265)",
+          "oklch(86% 0.01 265)",
+          "oklch(95% 0.01 265)"
+        ]
+      },
+      "light-text": {
+        "role": "neutral",
+        "displayName": "Ink text",
+        "tonalRamp": [
+          "oklch(15% 0.025 260)",
+          "oklch(26% 0.025 260)",
+          "oklch(38% 0.025 260)",
+          "oklch(50% 0.025 260)",
+          "oklch(62% 0.025 260)",
+          "oklch(74% 0.025 260)",
+          "oklch(86% 0.025 260)",
+          "oklch(95% 0.025 260)"
+        ]
+      },
+      "light-secondary": {
+        "role": "neutral",
+        "displayName": "Secondary ink",
+        "tonalRamp": [
+          "oklch(15% 0.03 260)",
+          "oklch(26% 0.03 260)",
+          "oklch(38% 0.03 260)",
+          "oklch(50% 0.03 260)",
+          "oklch(62% 0.03 260)",
+          "oklch(74% 0.03 260)",
+          "oklch(86% 0.03 260)",
+          "oklch(95% 0.03 260)"
+        ]
+      },
+      "light-accent": {
+        "role": "primary",
+        "displayName": "Blue accent on light",
+        "tonalRamp": [
+          "oklch(15% 0.11 265)",
+          "oklch(26% 0.11 265)",
+          "oklch(38% 0.11 265)",
+          "oklch(50% 0.11 265)",
+          "oklch(62% 0.11 265)",
+          "oklch(74% 0.11 265)",
+          "oklch(86% 0.11 265)",
+          "oklch(95% 0.11 265)"
+        ]
+      },
+      "light-success": {
+        "role": "status",
+        "displayName": "Green on light",
+        "tonalRamp": [
+          "oklch(15% 0.1 155)",
+          "oklch(26% 0.1 155)",
+          "oklch(38% 0.1 155)",
+          "oklch(50% 0.1 155)",
+          "oklch(62% 0.1 155)",
+          "oklch(74% 0.1 155)",
+          "oklch(86% 0.1 155)",
+          "oklch(95% 0.1 155)"
+        ]
+      },
+      "light-selection": {
+        "role": "neutral",
+        "displayName": "Pale selection fill",
+        "tonalRamp": [
+          "oklch(15% 0.035 260)",
+          "oklch(26% 0.035 260)",
+          "oklch(38% 0.035 260)",
+          "oklch(50% 0.035 260)",
+          "oklch(62% 0.035 260)",
+          "oklch(74% 0.035 260)",
+          "oklch(86% 0.035 260)",
+          "oklch(95% 0.035 260)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "heading": {
+        "displayName": "Page heading",
+        "purpose": "Native workspace pages."
+      },
+      "title": {
+        "displayName": "Panel title",
+        "purpose": "Primary panel title."
+      },
+      "body": {
+        "displayName": "Native body",
+        "purpose": "SF Pro on macOS, bundled Inter fallback."
+      },
+      "code": {
+        "displayName": "JetBrains Mono",
+        "purpose": "Commands, output, compact resource values, and chart annotations."
+      }
+    },
+    "shadows": [
+      {
+        "name": "native-window",
+        "value": "none",
+        "purpose": "Flat hierarchy through tone and thin borders; operating-system chrome remains native."
+      }
+    ],
+    "motion": [
+      {
+        "name": "control-state",
+        "value": "160ms",
+        "purpose": "Short egui control hover/press/focus transitions."
+      }
+    ],
+    "nativeWindowBounds": {
+      "initial": [
+        1120,
+        780
+      ],
+      "minimum": [
+        850,
+        620
+      ],
+      "guestInitial": [
+        1080,
+        780
+      ],
+      "guestMinimum": [
+        700,
+        500
+      ]
+    },
+    "sourceFiles": [
+      "native/openvm-desktop/src/main.rs",
+      "native/openvm-core/src/api.rs",
+      "assets/fonts/"
+    ],
+    "previewNote": "HTML/CSS examples translate the native egui primitives for the documentation panel; the shipped app is Rust, not HTML."
+  },
+  "components": [
+    {
+      "name": "Primary action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Token-based preview of the compact native primary action.",
+      "html": "<button class=\"ds-primary\">New computer</button>",
+      "css": ".ds-primary{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;font-size:12px;background:#c0d1ff;color:#101113;border:1px solid transparent;border-radius:6px;padding:6px 12px;transition:background-color 160ms,border-color 160ms;}.ds-primary:hover{border-color:#969696}.ds-primary:focus-visible{outline:1px solid white;outline-offset:2px}.ds-primary:active{border-color:white}.ds-primary:disabled{opacity:.5}"
+    },
+    {
+      "name": "Secondary action",
+      "kind": "button",
+      "description": "Compact egui-style neutral action; no primary accent fill.",
+      "html": "<button class=\"ds-secondary\">Configure</button>",
+      "css": ".ds-secondary{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;font-size:12px;background:#323232;color:#eeeff2;border:1px solid transparent;border-radius:6px;padding:6px 12px;transition:background-color 160ms,border-color 160ms;}.ds-secondary:hover{background:#404040;border-color:#969696}.ds-secondary:focus-visible{outline:1px solid white;outline-offset:2px}.ds-secondary:active{background:#282828;border-color:white}"
+    },
+    {
+      "name": "Text field",
+      "kind": "input",
+      "description": "Compact name field; command fields use the monospace family.",
+      "html": "<input class=\"ds-field\" aria-label=\"Computer name\" value=\"Ubuntu workspace\">",
+      "css": ".ds-field{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;font-size:13px;background:#0a0a0a;color:#eeeff2;border:1px solid #303238;border-radius:6px;padding:6px 8px;transition:background-color 160ms,border-color 160ms;}.ds-field:hover{border-color:#969696}.ds-field:focus-visible{outline:1px solid white;outline-offset:1px}.ds-field:disabled{opacity:.5}"
+    },
+    {
+      "name": "Workspace navigation",
+      "kind": "nav",
+      "refersTo": "workspace-toolbar",
+      "description": "Compact top destinations replace the sidebar.",
+      "html": "<nav class=\"ds-nav\" aria-label=\"Workspace\"><button aria-current=\"page\">Overview</button><button>Computers</button><button>AI agents</button><button>Activity</button><button>Settings</button></nav>",
+      "css": ".ds-nav{display:flex;gap:8px;background:#101113;padding:8px 16px;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;}.ds-nav button{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;font-size:12px;color:#eeeff2;background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 12px;transition:background-color 160ms,border-color 160ms;}.ds-nav button[aria-current]{background:#304667}.ds-nav button:hover{border-color:#969696;background:#404040}.ds-nav button:focus-visible{outline:1px solid white;outline-offset:1px}"
+    },
+    {
+      "name": "Workspace surface",
+      "kind": "card",
+      "refersTo": "surface",
+      "description": "Shared neutral container, thin rule, and modest corners.",
+      "html": "<section class=\"ds-surface\"><h3>Agent connections</h3><p>Desktop and shell access</p></section>",
+      "css": ".ds-surface{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;background:#1c1e23;color:#eeeff2;border:1px solid #303238;border-radius:8px;padding:16px}.ds-surface h3{font-size:15px;margin:0 0 8px}.ds-surface p{font-size:13px;color:#a5aab6;margin:0}"
+    },
+    {
+      "name": "Measured resource card",
+      "kind": "card",
+      "description": "Small value treatment; preview intentionally uses an unavailable value rather than illustrative telemetry.",
+      "html": "<section class=\"ds-metric\"><span>Host resident memory</span><strong>Measuring\u2026</strong></section>",
+      "css": ".ds-metric{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;background:#1c1e23;color:#eeeff2;border:1px solid #303238;border-radius:8px;padding:12px}.ds-metric span{display:block;font-size:11px;color:#a5aab6;margin-bottom:8px}.ds-metric strong{display:block;font-size:18px}"
+    },
+    {
+      "name": "Compact live status",
+      "kind": "custom",
+      "refersTo": "live-status",
+      "description": "Small engine and operation summary; no oversized footer panel.",
+      "html": "<div class=\"ds-status\"><span class=\"ds-dot\"></span><span>Engine online</span><span class=\"ds-status-rule\"></span><span>0 computers</span></div>",
+      "css": ".ds-status{font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;display:flex;align-items:center;gap:8px;min-height:16px;padding:4px 16px;background:#101113;color:#a5aab6;font-size:11px}.ds-dot{width:6px;height:6px;border-radius:50%;background:#69c99b}.ds-status-rule{height:12px;width:1px;background:#303238}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Precision, performance, and control",
+    "overview": "OpenVM is a compact native developer workspace. The user's supplied Linear, Raycast, Ghostty, and OrbStack references establish neutral graphite surfaces, concise actions, quiet rules, and useful density. The Rust application should feel as lightweight as the local computers it manages.\n\nThe native system below replaces the earlier oversized manager treatment. It preserves the cube identity, dark first-launch default, saved light appearance, and the user's decision to omit a sidebar. The legacy React/v86 demo has a separate visual contract documented below; its typography and layout do not govern the Rust app.",
+    "keyCharacteristics": [
+      "Compact navigation and contextual computer actions.",
+      "Neutral surfaces, restrained blue accents, and minimal shadows.",
+      "Real guest frames, measured resources, and request-based activity.",
+      "Separate computer, agent, activity, and settings workspaces."
+    ],
+    "rules": [
+      {
+        "name": "The Measured State Rule",
+        "body": "Never copy sample metrics or connection claims from a reference screen into a live workspace.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do keep navigation and live status compact and leave the guest desktop room to work.",
+      "Do use the native radius and spacing scales across both appearances.",
+      "Do keep computer actions contextual and configuration details in their own panels.",
+      "Do label installed skills, measured resources, and connection states precisely.",
+      "Do preserve actual guest frames, native window controls, and keyboard focus."
+    ],
+    "donts": [
+      "Don't reintroduce the sidebar or appearance buttons in the header.",
+      "Don't use gradients, glass, neon glows, oversized headings, or decorative empty containers.",
+      "Don't replace guest applications with painted UI or copy illustrative telemetry into live metrics.",
+      "Don't present Codex skill installation as a verified live agent connection.",
+      "Don't apply the legacy browser layout or Geist typography to the Rust application."
+    ]
+  }
+}
